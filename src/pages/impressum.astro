@@ -1,0 +1,32 @@
+---
+import Field from '../components/Field.astro';
+import { business } from '../data/business';
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Impressum – Green Bites" description="Impressum von Green Bites." noindex>
+  <div class="wrap text-page">
+    <h1>Impressum</h1>
+    {business.status !== 'open' && <p class="notice"><strong>Entwurf.</strong> Vor der Eröffnung ausfüllen und rechtlich prüfen lassen.</p>}
+
+    <h2>Angaben gemäß § 5 DDG</h2>
+    <p>
+      {business.name}<br />
+      Inhaber/in: <Field value={business.owner} /><br />
+      <Field value={business.street} /><br />
+      <Field value={business.city} />
+    </p>
+
+    <h2>Kontakt</h2>
+    <p>
+      Telefon: <Field value={business.phone} /><br />
+      E-Mail: <Field value={business.email} link={(v) => `mailto:${v}`} />
+    </p>
+
+    <h2>Umsatzsteuer</h2>
+    <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: <Field value={business.vatId} /></p>
+
+    <h2>Verantwortlich für den Inhalt</h2>
+    <p><Field value={business.owner} />, Anschrift wie oben</p>
+  </div>
+</Base>

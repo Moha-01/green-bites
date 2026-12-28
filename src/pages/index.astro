@@ -1,0 +1,155 @@
+---
+import Bowl from '../components/Bowl.astro';
+import Dish from '../components/Dish.astro';
+import Field from '../components/Field.astro';
+import OliveBranch from '../components/OliveBranch.astro';
+import { business } from '../data/business';
+import { menu } from '../data/menu';
+import { isTodo } from '../data/types';
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/format';
+import { itemMap } from '../lib/menu';
+
+const open = business.status === 'open';
+const items = itemMap(menu);
+const picks = ['falafel-bowl', 'knuspriger-blumenkohl', 'halloumi-salat', 'orient-burger'].map((id) => {
+  const item = items.get(id);
+  if (!item) throw new Error(`Gericht für die Startseite fehlt in der Speisekarte: ${id}`);
+  return item;
+});
+
+const pantry = [
+  ['Freekeh', 'Grüner Weizen, jung geerntet und geröstet. Schmeckt nussig und leicht rauchig.', 'im Freekeh-Salat'],
+  ['Tahini', 'Cremige Paste aus gemahlenem Sesam.', 'in Bowls, im Falafel Wrap und in Halva'],
+  ['Sumach', 'Dunkelrotes Gewürz aus getrockneten Beeren, säuerlich wie Zitrone.', 'auf der Falafel Bowl'],
+  ['Halloumi', 'Käse, der beim Grillen in Form bleibt und außen Farbe bekommt.', 'in Salat, Wrap und Bowl'],
+] as const;
+
+const tel = (value: string) => `tel:${value.replace(/[^\d+]/g, '')}`;
+const { street, city, whatsapp } = business;
+const mapUrl =
+  isTodo(street) || isTodo(city)
+    ? undefined
+    : `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${street}, ${city}`)}`;
+---
+
+<Base
+  title="Green Bites – frische orientalische Küche"
+  description="Falafel, Bowls, Wraps, Salate und warme Gerichte: frisch, orientalisch und mit Liebe zubereitet."
+>
+  <section class="hero">
+    <OliveBranch seed={3} class="hero-branch" />
+    <div class="wrap">
+      <div class="hero-text">
+        <h1>Frisch, orientalisch, mit Liebe zubereitet.</h1>
+        <p class="lead">
+          {
+            open
+              ? 'Warme Gerichte, Bowls, Wraps und Salate. Such dir etwas aus, bestell vor und hol es bei uns ab.'
+              : 'Bald sind wir für dich da. Bis dahin kannst du schon mal in der Karte stöbern.'
+          }
+        </p>
+        <a class="button light" href={href('/speisekarte')}>Zur Speisekarte</a>
+      </div>
+      <div class="hero-bowl"><Bowl /></div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="section-head">
+      <h2>Aus unserer Küche</h2>
+      <a href={href('/speisekarte')}>Ganze Speisekarte ansehen</a>
+    </div>
+    <ul class="dishes two">
+      {picks.map((item) => <Dish item={item} teaser />)}
+    </ul>
+  </section>
+
+  <section class="pantry">
+    <div class="wrap section">
+      <div class="pantry-intro">
+        <h2>Was bei uns auf den Teller kommt</h2>
+        <p>
+          Viel Gemüse, frische Kräuter, Granatapfel und Gewürze aus der orientalischen Küche. Ein paar Zutaten, die du
+          vielleicht noch nicht kennst:
+        </p>
+      </div>
+      <dl>
+        {
+          pantry.map(([name, text, where]) => (
+            <div>
+              <dt>{name}</dt>
+              <dd>
+                {text} <span>Bei uns {where}.</span>
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <h2>Vorbestellen und abholen</h2>
+    {!open && <p class="section-lead">So läuft es, sobald wir geöffnet haben:</p>}
+    <ol class="steps">
+      <li>
+        <h3>Aussuchen</h3>
+        <p>Leg deine Gerichte in den Warenkorb und wähle, wann du vorbeikommst.</p>
+      </li>
+      <li>
+        <h3>Nachricht senden</h3>
+        <p>
+          Wir bereiten eine Nachricht für {whatsapp === null ? 'dein E-Mail-Programm' : 'WhatsApp oder E-Mail'} vor. Du
+          schickst sie nur noch ab.
+        </p>
+      </li>
+      <li>
+        <h3>Abholen</h3>
+        <p>Wir bestätigen deine Bestellung. Bezahlt wird vor Ort.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="visit" id="besuch">
+    <div class="wrap section">
+      <div>
+        <h2>Besuch und Kontakt</h2>
+        {!open && <p class="section-lead">Wir haben noch nicht eröffnet. Adresse und Zeiten stehen bald hier.</p>}
+        <address>
+          <p>
+            <strong>{business.name}</strong><br />
+            <Field value={street} /><br />
+            <Field value={city} />
+          </p>
+          {mapUrl && <p><a href={mapUrl} target="_blank" rel="noopener">Auf der Karte ansehen</a></p>}
+          <dl class="contact">
+            <div><dt>Telefon</dt><dd><Field value={business.phone} link={tel} /></dd></div>
+            {
+              whatsapp !== null && (
+                <div>
+                  <dt>WhatsApp</dt>
+                  <dd><Field value={whatsapp} link={(v) => `https://wa.me/${v.replace(/\D/g, '')}`} /></dd>
+                </div>
+              )
+            }
+            <div><dt>E-Mail</dt><dd><Field value={business.email} link={(v) => `mailto:${v}`} /></dd></div>
+          </dl>
+        </address>
+      </div>
+      <div>
+        <h3>Öffnungszeiten</h3>
+        <dl class="hours">
+          {
+            Object.entries(business.hours).map(([day, value]) => (
+              <div>
+                <dt>{day}</dt>
+                <dd><Field value={value} /></dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+</Base>

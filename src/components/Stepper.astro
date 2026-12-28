@@ -1,0 +1,16 @@
+---
+import type { MenuItem } from '../data/types';
+
+interface Props {
+  item: MenuItem;
+}
+const { item } = Astro.props;
+---
+
+<div class="stepper" data-stepper={item.id}>
+  <button type="button" data-step="-1" aria-label={`${item.name}: eins weniger`} hidden>−</button>
+  <span data-count aria-hidden="true" hidden>0</span>
+  <button type="button" class="add" data-step="1" aria-label={`${item.name} hinzufügen`}>
+    <span aria-hidden="true">+</span><span class="add-text"> Hinzufügen</span>
+  </button>
+</div>

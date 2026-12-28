@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/format';
+---
+
+<Base title="Seite nicht gefunden – Green Bites" description="Diese Seite gibt es nicht." noindex>
+  <div class="wrap text-page">
+    <h1>Diese Seite gibt es nicht.</h1>
+    <p>Vielleicht hat sich die Adresse geändert. In der Speisekarte wirst du bestimmt fündig.</p>
+    <p><a class="button" href={href('/speisekarte')}>Zur Speisekarte</a></p>
+  </div>
+</Base>

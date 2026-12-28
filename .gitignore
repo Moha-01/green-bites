@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-e2e/
+.astro/
+.env
+.env.*
+test-results/
+playwright-report/
+.DS_Store
+
+# Enthält unter den sichtbaren noch alte Preise als versteckten Text
+assets/*.pdf

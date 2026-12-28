@@ -1,0 +1,105 @@
+---
+import { r1, seeded } from '../lib/random';
+
+interface Props {
+  seed?: number;
+  leaves?: number;
+  olives?: number;
+  class?: string;
+}
+const { seed = 1, leaves = 17, olives = 3, class: className } = Astro.props;
+const rnd = seeded(seed);
+
+// Stiel als Bézierkurve von unten nach oben
+const p = [
+  [110, 590],
+  [190, 420],
+  [90, 220],
+  [170, 40],
+] as const;
+const at = (t: number) => {
+  const u = 1 - t;
+  const f = (i: 0 | 1) =>
+    u ** 3 * p[0][i] + 3 * u * u * t * p[1][i] + 3 * u * t * t * p[2][i] + t ** 3 * p[3][i];
+  const d = (i: 0 | 1) =>
+    3 * u * u * (p[1][i] - p[0][i]) + 6 * u * t * (p[2][i] - p[1][i]) + 3 * t * t * (p[3][i] - p[2][i]);
+  return { x: f(0), y: f(1), angle: (Math.atan2(d(1), d(0)) * 180) / Math.PI };
+};
+
+const leafData = Array.from({ length: leaves }, (_, i) => {
+  const last = i === leaves - 1;
+  const t = 0.1 + (i / (leaves - 1)) * 0.9;
+  const { x, y, angle } = at(t);
+  const side = i % 2 ? 1 : -1;
+  const length = rnd(92, 122) * (1 - t * 0.35);
+  const width = length * rnd(0.13, 0.17);
+  return {
+    x: r1(x),
+    y: r1(y),
+    angle: r1(angle + (last ? 0 : side * rnd(34, 52))),
+    l: r1(length),
+    w: r1(width),
+    tone: Math.floor(rnd(0, 3)),
+  };
+});
+const oliveData = Array.from({ length: olives }, (_, i) => {
+  const { x, y } = at(0.22 + i * 0.2);
+  const side = i % 2 ? -1 : 1;
+  return { x: r1(x), y: r1(y), dx: side * r1(rnd(20, 30)), dy: r1(rnd(26, 36)), tilt: side * -14 };
+});
+---
+
+<svg class:list={['branch', className]} viewBox="0 0 290 610" aria-hidden="true">
+  <path class="stem" d={`M${p[0]}C${p[1]} ${p[2]} ${p[3]}`} />
+  {
+    leafData.map(({ x, y, angle, l, w, tone }) => (
+      <g transform={`translate(${x} ${y})rotate(${angle})`}>
+        <path class={`leaf tone-${tone}`} d={`M0 0C${r1(l * 0.3)} ${-w} ${r1(l * 0.72)} ${-w} ${l} 0C${r1(l * 0.72)} ${w} ${r1(l * 0.3)} ${w} 0 0`} />
+        <path class="shade" d={`M0 0C${r1(l * 0.3)} ${w} ${r1(l * 0.72)} ${w} ${l} 0Z`} />
+      </g>
+    ))
+  }
+  {
+    oliveData.map(({ x, y, dx, dy, tilt }) => (
+      <g transform={`translate(${x} ${y})`}>
+        <path class="stem" d={`M0 0Q${dx} 4 ${dx} ${dy - 14}`} />
+        <g transform={`translate(${dx} ${dy + 6})rotate(${tilt})`}>
+          <ellipse class="olive" rx="15" ry="21" />
+          <ellipse class="gloss" cx="-5" cy="-7" rx="3.5" ry="7" />
+        </g>
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .branch {
+    overflow: visible;
+  }
+  .stem {
+    fill: none;
+    stroke: var(--branch-stem, #6c7a3f);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .tone-0 {
+    fill: var(--branch-a, #6f8443);
+  }
+  .tone-1 {
+    fill: var(--branch-b, #8a9c5b);
+  }
+  .tone-2 {
+    fill: var(--branch-c, #55702f);
+  }
+  .shade {
+    fill: #1f3310;
+    opacity: 0.2;
+  }
+  .olive {
+    fill: var(--branch-olive, #8b8f2f);
+  }
+  .gloss {
+    fill: #fff;
+    opacity: 0.35;
+  }
+</style>

@@ -1,0 +1,20 @@
+---
+import { isTodo, type Field } from '../data/types';
+
+interface Props {
+  value: Field;
+  /** Optionaler Link, wird nur bei ausgefüllter Angabe gesetzt */
+  link?: (value: string) => string;
+}
+const { value, link } = Astro.props;
+---
+
+{
+  isTodo(value) ? (
+    <mark class="todo">[{value.todo} folgt]</mark>
+  ) : link ? (
+    <a href={link(value)}>{value}</a>
+  ) : (
+    value
+  )
+}

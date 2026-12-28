@@ -1,0 +1,42 @@
+---
+import type { MenuItem } from '../data/types';
+import { formatPrice } from '../lib/format';
+import Stepper from './Stepper.astro';
+
+interface Props {
+  item: MenuItem;
+  level?: 'h3' | 'h4';
+  /** Kurzform ohne Allergenzeile */
+  teaser?: boolean;
+}
+const { item, level: Heading = 'h3', teaser = false } = Astro.props;
+const list = (values: string[] | null) =>
+  values === null ? 'Angabe folgt' : values.length ? values.join(', ') : 'keine';
+const allergens = list(item.allergens);
+const additives = list(item.additives);
+---
+
+<li class="dish">
+  <div class="dish-head">
+    <Heading>{item.name}</Heading>
+    <p class="price">
+      {formatPrice(item.priceCents)}
+      {item.deposit && <small>zzgl. Pfand</small>}
+    </p>
+  </div>
+  <div class="dish-body">
+    <div>
+      {item.description && <p class="description">{item.description}</p>}
+      {
+        !teaser && (
+          <p class="declaration">
+            {allergens === additives
+              ? `Allergene und Zusatzstoffe: ${allergens}`
+              : `Allergene: ${allergens} · Zusatzstoffe: ${additives}`}
+          </p>
+        )
+      }
+    </div>
+    <Stepper item={item} />
+  </div>
+</li>

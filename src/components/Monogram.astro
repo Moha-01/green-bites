@@ -1,0 +1,12 @@
+---
+// Nachgezeichnet nach assets/logo.jpeg, Koordinaten entsprechen den Pixeln der Vorlage.
+interface Props {
+  size?: number;
+}
+const { size = 40 } = Astro.props;
+---
+
+<svg width={size} height={size} viewBox="161 61 170 170" fill="none" stroke="currentColor" stroke-width="7.6" aria-hidden="true">
+  <path d="M270.4 89.6A56.8 56.8 0 1 0 259.5 178.5" />
+  <path d="M228 133.6H292.6A22 22 0 0 1 292.6 177.6H275M292.6 177.6H296A23 23 0 0 1 296 223.6H259.5V133.6" />
+</svg>

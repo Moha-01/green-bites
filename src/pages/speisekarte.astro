@@ -1,0 +1,84 @@
+---
+import Dish from '../components/Dish.astro';
+import OliveBranch from '../components/OliveBranch.astro';
+import { business } from '../data/business';
+import { menu } from '../data/menu';
+import Base from '../layouts/Base.astro';
+---
+
+<Base
+  title="Speisekarte – Green Bites"
+  description="Die Speisekarte von Green Bites: warme Gerichte, Bowls, Wraps, Salate, Suppen, Desserts und Getränke mit Preisen."
+>
+  <div class="menu-top">
+    <OliveBranch seed={11} class="menu-branch" />
+    <div class="wrap">
+      <h1>Speisekarte</h1>
+      <p class="lead">
+        {
+          business.status === 'open'
+            ? 'Such dir etwas aus und bestell es zur Abholung vor.'
+            : 'Das erwartet dich, sobald wir eröffnen.'
+        }
+      </p>
+    </div>
+  </div>
+
+  <nav class="menu-nav" aria-label="Kategorien">
+    <ul class="wrap">
+      {menu.map((section) => <li><a href={`#${section.id}`}>{section.title}</a></li>)}
+    </ul>
+  </nav>
+
+  <div class="wrap menu">
+    {
+      menu.map((section) => (
+        <section id={section.id} aria-labelledby={`${section.id}-titel`}>
+          <div class="menu-title">
+            <h2 id={`${section.id}-titel`}>{section.title}</h2>
+            {section.note && <p>{section.note}</p>}
+          </div>
+          <div>
+            {section.groups.map((group) => (
+              <>
+                {group.title && <h3 class="group-title">{group.title}</h3>}
+                <ul class="dishes">
+                  {group.items.map((item) => (
+                    <Dish item={item} level={group.title ? 'h4' : 'h3'} />
+                  ))}
+                </ul>
+              </>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+    <p class="menu-foot">
+      Alle Preise in Euro inkl. gesetzlicher MwSt. Pfand wird, falls für die Flasche vorgesehen, zusätzlich berechnet.
+      Fragen zu Allergenen und Zusatzstoffen beantwortet dir gerne unser Team.
+    </p>
+  </div>
+</Base>
+
+<script>
+  // Hebt in der Sprungleiste die Kategorie hervor, die gerade zu sehen ist
+  const links = new Map(
+    [...document.querySelectorAll<HTMLAnchorElement>('.menu-nav a')].map((a) => [a.hash.slice(1), a]),
+  );
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        for (const [id, link] of links) {
+          if (id === entry.target.id) {
+            link.setAttribute('aria-current', 'true');
+            const list = link.closest('ul')!;
+            list.scrollTo({ left: link.offsetLeft - list.clientWidth / 2 + link.clientWidth / 2 });
+          } else link.removeAttribute('aria-current');
+        }
+      }
+    },
+    { rootMargin: '-25% 0px -70% 0px' },
+  );
+  document.querySelectorAll('.menu > section').forEach((section) => observer.observe(section));
+</script>

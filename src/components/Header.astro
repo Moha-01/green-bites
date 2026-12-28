@@ -1,0 +1,23 @@
+---
+import { href } from '../lib/format';
+import Monogram from './Monogram.astro';
+
+const path = Astro.url.pathname.replace(/\/$/, '');
+const current = (target: string) => (path === href(target).replace(/\/$/, '') ? 'page' : undefined);
+---
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href={href('/')} aria-label="Green Bites, zur Startseite">
+      <Monogram size={44} />
+      <span class="wordmark">Green Bites</span>
+    </a>
+    <nav aria-label="Hauptmenü">
+      <a href={href('/speisekarte')} aria-current={current('/speisekarte')}>Speisekarte</a>
+      <a class="wide-only" href={href('/#besuch')}>Besuch und Kontakt</a>
+    </nav>
+    <button type="button" class="cart-button" data-cart-open>
+      Warenkorb <span class="badge" data-cart-count hidden>0</span>
+    </button>
+  </div>
+</header>

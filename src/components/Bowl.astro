@@ -1,0 +1,216 @@
+---
+import { r1, seeded } from '../lib/random';
+
+// Die Falafel Bowl von oben, mit den Zutaten aus der Speisekarte.
+const rnd = seeded(7);
+
+const salad = Array.from({ length: 80 }, () => {
+  const a = rnd(0, Math.PI * 2);
+  const d = Math.sqrt(rnd(0, 1)) * 235;
+  return {
+    x: r1(Math.cos(a) * d),
+    y: r1(Math.sin(a) * d),
+    s: r1(rnd(0.75, 1.35)),
+    a: Math.round(rnd(0, 360)),
+    fill: ['#5f8a35', '#7ba446', '#96b95c', '#4c742b'][Math.floor(rnd(0, 4))],
+  };
+});
+
+const falafel = [
+  [-150, 62, 50],
+  [-72, 118, 52],
+  [-156, 134, 44],
+  [-92, 28, 45],
+  [-22, 178, 48],
+].map(([x, y, r]) => ({
+  x: x!,
+  y: y!,
+  r: r!,
+  // Leicht unregelmäßiger Rand
+  d:
+    Array.from({ length: 18 }, (_, i) => {
+      const a = (i / 18) * Math.PI * 2;
+      const q = r! * rnd(0.94, 1.05);
+      return `${i ? 'L' : 'M'}${r1(Math.cos(a) * q)} ${r1(Math.sin(a) * q)}`;
+    }).join('') + 'Z',
+  crumbs: Array.from({ length: 20 }, () => {
+    const a = rnd(0, Math.PI * 2);
+    const q = Math.sqrt(rnd(0, 1)) * r! * 0.84;
+    return {
+      x: r1(Math.cos(a) * q),
+      y: r1(Math.sin(a) * q),
+      r: r1(rnd(1.8, 4.6)),
+      fill: ['#6d4219', '#c58a45', '#7d9440', '#d9a35c'][Math.floor(rnd(0, 4))],
+    };
+  }),
+}));
+
+const cucumbers = [
+  [62, -188],
+  [112, -150],
+  [150, -100],
+  [176, -44],
+] as const;
+
+const tomatoes = [
+  [162, 44, 20],
+  [82, 98, 75],
+  [150, 126, 140],
+  [72, 180, 200],
+] as const;
+
+const seeds = [
+  ...Array.from({ length: 17 }, () => ({ x: rnd(-15, 85), y: rnd(-40, 72) })),
+  ...Array.from({ length: 11 }, () => {
+    const a = rnd(0, Math.PI * 2);
+    const d = rnd(110, 215);
+    return { x: Math.cos(a) * d, y: Math.sin(a) * d };
+  }),
+].map(({ x, y }) => ({ x: r1(x), y: r1(y), a: Math.round(rnd(0, 360)) }));
+
+const sumach = Array.from({ length: 46 }, () => {
+  const a = rnd(0, Math.PI * 2);
+  const d = Math.sqrt(rnd(0, 1)) * 62;
+  return { x: r1(-112 + Math.cos(a) * d), y: r1(-112 + Math.sin(a) * d), r: r1(rnd(1, 2.6)) };
+});
+
+const mint = [
+  [16, -78, -68, 1.15],
+  [22, -72, -8, 1],
+  [8, -70, -128, 0.95],
+] as const;
+
+const labels = [
+  { text: 'Hummus', x: -342, y: -204, anchor: 'end', line: 'M-332 -211L-160 -140' },
+  { text: 'Falafel', x: -342, y: 176, anchor: 'end', line: 'M-332 169L-178 142' },
+  { text: 'Gurke', x: 342, y: -174, anchor: 'start', line: 'M332 -181L142 -132' },
+  { text: 'Granatapfel', x: 342, y: 12, anchor: 'start', line: 'M332 5L66 5' },
+  { text: 'Tomate', x: 342, y: 196, anchor: 'start', line: 'M332 189L182 150' },
+] as const;
+---
+
+<svg
+  class="bowl"
+  viewBox="-480 -310 960 620"
+  role="img"
+  aria-label="Illustration einer Falafel Bowl von oben: Falafeln, Hummus, Gurken, Tomaten, Minze und Granatapfelkerne auf Salat"
+>
+  <defs>
+    <clipPath id="bowl-inside"><circle r="252" /></clipPath>
+    <path id="salad-leaf" d="M-44 0C-40 -22 -24 -20 -16 -30C-6 -22 6 -34 16 -26C28 -28 40 -14 46 0C38 12 30 26 16 24C6 34 -8 24 -18 28C-30 22 -40 18 -44 0" />
+    <path id="mint-leaf" d="M0 0C10 -24 24 -20 34 -27C46 -20 60 -22 84 0C62 20 46 20 34 26C24 20 10 24 0 0" />
+  </defs>
+
+  <circle r="286" cy="10" fill="#16250b" opacity=".45" />
+  <circle r="282" fill="#efe6cd" />
+  <circle r="268" fill="#ddd0ac" />
+  <circle r="252" fill="#38551f" />
+
+  <g clip-path="url(#bowl-inside)">
+    {
+      salad.map(({ x, y, s, a, fill }) => (
+        <g transform={`translate(${x} ${y})rotate(${a})scale(${s})`}>
+          <use href="#salad-leaf" fill={fill} stroke="#33501b" stroke-opacity=".35" stroke-width="1.5" />
+          <path d="M-36 0H36M-12 0L4 -16M4 0L18 14" stroke="#dbe6b8" stroke-opacity=".45" stroke-width="2" fill="none" />
+        </g>
+      ))
+    }
+
+    <g transform="translate(-112 -112)">
+      <circle r="92" cy="5" fill="#23380f" opacity=".35" />
+      <circle r="90" fill="#e8cf97" />
+      <path d="M4 -4C16 -20 38 0 22 20C2 44 -42 24 -40 -8C-38 -50 28 -66 54 -26C82 18 44 70 -6 68C-48 66 -74 34 -72 -6" fill="none" stroke="#cdac68" stroke-width="9" stroke-linecap="round" />
+      <path d="M2 -7C14 -23 37 -3 21 17C1 41 -43 21 -41 -11C-39 -53 27 -69 53 -29C81 15 43 67 -7 65C-49 63 -75 31 -73 -9" fill="none" stroke="#f6e6bd" stroke-width="4" stroke-linecap="round" />
+    </g>
+    {sumach.map(({ x, y, r }) => <circle cx={x} cy={y} r={r} fill="#8c2333" />)}
+
+    {
+      cucumbers.map(([x, y]) => (
+        <g transform={`translate(${x} ${y})`}>
+          <circle r="49" cy="4" fill="#23380f" opacity=".35" />
+          <circle r="48" fill="#3f6b2a" />
+          <circle r="43" fill="#d9e8ae" />
+          <circle r="28" fill="#c3da8c" />
+          {[0, 60, 120, 180, 240, 300].map((a) => (
+            <ellipse cx="17" rx="7" ry="3" fill="#f3f7dc" transform={`rotate(${a})`} />
+          ))}
+        </g>
+      ))
+    }
+
+    {
+      tomatoes.map(([x, y, a]) => (
+        <g transform={`translate(${x} ${y})rotate(${a})`}>
+          <circle r="45" cy="3" fill="#23380f" opacity=".35" />
+          <circle r="44" fill="#b9281f" />
+          <circle r="38" fill="#e2503a" />
+          {[0, 120, 240].map((q) => (
+            <g transform={`rotate(${q})`}>
+              <path d="M7 -5C14 -28 30 -22 30 -4C30 12 14 14 7 5Z" fill="#f29a62" />
+              <ellipse cx="20" cy="-8" rx="4" ry="2.4" fill="#fbe0a4" />
+              <ellipse cx="21" cy="3" rx="4" ry="2.4" fill="#fbe0a4" />
+            </g>
+          ))}
+        </g>
+      ))
+    }
+
+    {
+      falafel.map(({ x, y, r, d, crumbs }) => (
+        <g transform={`translate(${x} ${y})`}>
+          <circle r={r + 2} cy="6" fill="#23380f" opacity=".4" />
+          <path d={d} fill="#9b6229" stroke="#6d4219" stroke-width="3" stroke-linejoin="round" />
+          {crumbs.map((c) => <circle cx={c.x} cy={c.y} r={c.r} fill={c.fill} />)}
+        </g>
+      ))
+    }
+    <path d="M-206 74C-172 24 -154 150 -128 88S-96 8 -76 68S-84 176 -46 128S-32 128 -8 206" fill="none" stroke="#c9b27c" stroke-width="13" stroke-linecap="round" transform="translate(0 3)" opacity=".7" />
+    <path d="M-206 74C-172 24 -154 150 -128 88S-96 8 -76 68S-84 176 -46 128S-32 128 -8 206" fill="none" stroke="#f8efd8" stroke-width="11" stroke-linecap="round" />
+
+    {
+      seeds.map(({ x, y, a }) => (
+        <g transform={`translate(${x} ${y})rotate(${a})`}>
+          <path d="M-10 0C-9 -9 6 -9 10 0C6 9 -9 9 -10 0" fill="#a3142f" />
+          <ellipse cx="-2" cy="-3" rx="4" ry="1.8" fill="#f08a99" />
+        </g>
+      ))
+    }
+    {
+      mint.map(([x, y, a, s]) => (
+        <g transform={`translate(${x} ${y})rotate(${a})scale(${s})`}>
+          <use href="#mint-leaf" fill="#2f7a43" stroke="#1d5a2e" stroke-width="1.5" />
+          <path d="M4 0H76M20 0L30 -14M20 0L30 14M38 0L48 -13M38 0L48 13M56 0L63 -9M56 0L63 9" stroke="#9fd0a0" stroke-width="1.8" fill="none" />
+        </g>
+      ))
+    }
+  </g>
+
+  <g class="labels">
+    {
+      labels.map(({ text, x, y, anchor, line }) => (
+        <>
+          <path d={line} />
+          <text x={x} y={y} text-anchor={anchor}>{text}</text>
+        </>
+      ))
+    }
+  </g>
+</svg>
+
+<style>
+  .bowl {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .labels path {
+    stroke: #fcf9f1;
+    stroke-width: 1.6;
+    fill: none;
+  }
+  .labels text {
+    fill: #fcf9f1;
+    font-size: 25px;
+    letter-spacing: 0.02em;
+  }
+</style>

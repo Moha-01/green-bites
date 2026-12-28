@@ -1,0 +1,79 @@
+---
+import '@fontsource-variable/jost/wght.css';
+import '../styles/global.css';
+import CartDrawer from '../components/CartDrawer.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { business } from '../data/business';
+import { menu } from '../data/menu';
+import { isTodo } from '../data/types';
+import { href } from '../lib/format';
+import { assertLaunchReady } from '../lib/launch';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Rechtstexte und Fehlerseite nie in Suchmaschinen */
+  noindex?: boolean;
+}
+const { title, description, noindex = false } = Astro.props;
+
+assertLaunchReady(business, menu);
+
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const text = (value: unknown) => (isTodo(value) ? undefined : value);
+const structuredData =
+  business.status === 'open'
+    ? JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Restaurant',
+        name: business.name,
+        url: absolute(href('/')),
+        image: absolute(href('/og.png')),
+        telephone: text(business.phone),
+        email: text(business.email),
+        address: `${text(business.street)}, ${text(business.city)}`,
+        menu: absolute(href('/speisekarte')),
+      }).replaceAll('<', '\\u003c')
+    : undefined;
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {(noindex || !business.searchable) && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={absolute(Astro.url.pathname)} />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#fcf9f1" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="de_DE" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={absolute(Astro.url.pathname)} />
+    <meta property="og:image" content={absolute(href('/og.png'))} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+    <Header />
+    <main id="inhalt">
+      <slot />
+    </main>
+    <Footer />
+    <CartDrawer />
+    <script>
+      import '../scripts/cart-ui';
+    </script>
+  </body>
+</html>

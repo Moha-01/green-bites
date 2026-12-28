@@ -1,0 +1,23 @@
+---
+import { business } from '../data/business';
+import { href } from '../lib/format';
+import Monogram from './Monogram.astro';
+import OliveBranch from './OliveBranch.astro';
+---
+
+<footer class="site-footer">
+  <OliveBranch seed={5} class="footer-branch" />
+  <div class="wrap">
+    <div class="footer-brand">
+      <Monogram size={84} />
+      <p class="wordmark">{business.name}</p>
+      <p>{business.slogan}</p>
+    </div>
+    <nav aria-label="Fußzeile">
+      <a href={href('/speisekarte')}>Speisekarte</a>
+      <a href={href('/#besuch')}>Besuch und Kontakt</a>
+      <a href={href('/impressum')}>Impressum</a>
+      <a href={href('/datenschutz')}>Datenschutz</a>
+    </nav>
+  </div>
+</footer>
