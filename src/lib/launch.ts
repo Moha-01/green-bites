@@ -21,7 +21,6 @@ export function findLaunchProblems(business: Business, menu: MenuSection[]): str
   if (typeof business.email === 'string' && !/^[^\s@?&]+@[^\s@?&]+\.[^\s@?&]+$/.test(business.email)) {
     problems.push('email: ist keine gültige Adresse');
   }
-  if (business.depositCents === null) problems.push('depositCents: Pfandbetrag fehlt');
 
   for (const [day, value] of Object.entries(business.hours)) {
     if (isTodo(value)) problems.push(`hours: ${day} fehlt`);

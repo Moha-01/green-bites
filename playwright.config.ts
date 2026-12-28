@@ -9,7 +9,7 @@ export default defineConfig({
   use: { locale: 'de-DE', timezoneId: 'Europe/Berlin' },
   projects: [
     { name: 'vorschau', testMatch: 'vorschau.spec.ts', use: { baseURL: 'http://localhost:4331' } },
-    { name: 'offen', testMatch: 'bestellung.spec.ts', use: { baseURL: 'http://localhost:4332' } },
+    { name: 'offen', testMatch: 'offen.spec.ts', use: { baseURL: 'http://localhost:4332' } },
   ],
   webServer: [
     {

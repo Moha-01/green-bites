@@ -1,7 +1,6 @@
 ---
 import '@fontsource-variable/jost/wght.css';
 import '../styles/global.css';
-import CartDrawer from '../components/CartDrawer.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { business } from '../data/business';
@@ -60,9 +59,6 @@ const structuredData =
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     {structuredData && <script is:inline type="application/ld+json" set:html={structuredData} />}
-    <script is:inline>
-      document.documentElement.classList.add('js');
-    </script>
   </head>
   <body>
     <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -71,9 +67,5 @@ const structuredData =
       <slot />
     </main>
     <Footer />
-    <CartDrawer />
-    <script>
-      import '../scripts/cart-ui';
-    </script>
   </body>
 </html>

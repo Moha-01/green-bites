@@ -1,16 +1,3 @@
-import type { Weekday } from '../data/types';
-
-// Reihenfolge wie Date.getDay()
-export const WEEKDAYS: Weekday[] = [
-  'Sonntag',
-  'Montag',
-  'Dienstag',
-  'Mittwoch',
-  'Donnerstag',
-  'Freitag',
-  'Samstag',
-];
-
 export type Range = [startMinutes: number, endMinutes: number];
 
 /** '11:30–14:30, 17:00–21:00' → Zeitfenster, 'geschlossen' → [], ungültig → null */

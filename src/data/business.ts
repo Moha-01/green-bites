@@ -27,9 +27,6 @@ export const business: Business = {
   email: { todo: 'E-Mail-Adresse' },
   vatId: { todo: 'USt-IdNr. oder Hinweis, dass keine vorhanden ist' },
 
-  // Pfand je Flasche in Cent, z. B. 15
-  depositCents: null,
-
   // Format: '11:30–20:00', mit Pause '11:30–14:30, 17:00–21:00', oder 'geschlossen'
   hours: {
     Montag: { todo: 'Uhrzeit' },

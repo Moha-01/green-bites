@@ -45,7 +45,7 @@ const mapUrl =
         <p class="lead">
           {
             open
-              ? 'Warme Gerichte, Bowls, Wraps und Salate. Such dir etwas aus, bestell vor und hol es bei uns ab.'
+              ? 'Warme Gerichte, Bowls, Wraps und Salate. Komm vorbei und such dir etwas aus.'
               : 'Bald sind wir für dich da. Bis dahin kannst du schon mal in der Karte stöbern.'
           }
         </p>
@@ -60,7 +60,7 @@ const mapUrl =
       <h2>Aus unserer Küche</h2>
       <a href={href('/speisekarte')}>Ganze Speisekarte ansehen</a>
     </div>
-    <ul class="dishes two">
+    <ul class="dishes cards">
       {picks.map((item) => <Dish item={item} teaser />)}
     </ul>
   </section>
@@ -87,28 +87,6 @@ const mapUrl =
         }
       </dl>
     </div>
-  </section>
-
-  <section class="wrap section">
-    <h2>Vorbestellen und abholen</h2>
-    {!open && <p class="section-lead">So läuft es, sobald wir geöffnet haben:</p>}
-    <ol class="steps">
-      <li>
-        <h3>Aussuchen</h3>
-        <p>Leg deine Gerichte in den Warenkorb und wähle, wann du vorbeikommst.</p>
-      </li>
-      <li>
-        <h3>Nachricht senden</h3>
-        <p>
-          Wir bereiten eine Nachricht für {whatsapp === null ? 'dein E-Mail-Programm' : 'WhatsApp oder E-Mail'} vor. Du
-          schickst sie nur noch ab.
-        </p>
-      </li>
-      <li>
-        <h3>Abholen</h3>
-        <p>Wir bestätigen deine Bestellung. Bezahlt wird vor Ort.</p>
-      </li>
-    </ol>
   </section>
 
   <section class="visit" id="besuch">

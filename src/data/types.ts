@@ -25,12 +25,10 @@ export interface Business {
   street: Field;
   city: Field;
   phone: Field;
-  /** null = Bestellung per WhatsApp nicht anbieten */
+  /** null = WhatsApp nicht anbieten */
   whatsapp: Field | null;
   email: Field;
   vatId: Field;
-  /** Pfand je Flasche in Cent, null = noch offen */
-  depositCents: number | null;
   hours: Record<Weekday, Field>;
 }
 
@@ -43,6 +41,7 @@ export interface MenuItem {
   allergens: string[] | null;
   /** null = noch nicht angegeben, [] = geprüft, keine enthalten */
   additives: string[] | null;
+  /** Getränk mit Pfand, wird ohne Bild angezeigt */
   deposit?: boolean;
 }
 

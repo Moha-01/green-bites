@@ -14,10 +14,7 @@ const current = (target: string) => (path === href(target).replace(/\/$/, '') ? 
     </a>
     <nav aria-label="Hauptmenü">
       <a href={href('/speisekarte')} aria-current={current('/speisekarte')}>Speisekarte</a>
-      <a class="wide-only" href={href('/#besuch')}>Besuch und Kontakt</a>
+      <a href={href('/#besuch')}><span class="wide-only">Besuch und </span>Kontakt</a>
     </nav>
-    <button type="button" class="cart-button" data-cart-open>
-      Warenkorb <span class="badge" data-cart-count hidden>0</span>
-    </button>
   </div>
 </header>

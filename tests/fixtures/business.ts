@@ -13,7 +13,6 @@ export const business: Business = {
   whatsapp: '+49 170 0000000',
   email: 'test@example.com',
   vatId: 'DE000000000',
-  depositCents: 15,
   hours: {
     Montag: 'geschlossen',
     Dienstag: '11:30–20:00',

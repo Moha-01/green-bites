@@ -1,6 +1,6 @@
 # Green Bites
 
-Website mit Speisekarte und Vorbestellung zur Abholung. Gäste stellen einen Warenkorb zusammen und schicken ihn als fertige Nachricht per WhatsApp oder E-Mail. Bezahlt wird vor Ort.
+Website mit Speisekarte, Öffnungszeiten und Kontakt.
 
 ## Starten
 
@@ -17,8 +17,9 @@ Die Website läuft dann unter http://localhost:4321/green-bites/.
 
 | Was | Wo |
 |---|---|
-| Adresse, Telefon, Öffnungszeiten, Inhaber, Pfand | `src/data/business.ts` |
+| Adresse, Telefon, Öffnungszeiten, Inhaber | `src/data/business.ts` |
 | Gerichte, Preise, Allergene, Zusatzstoffe | `src/data/menu.ts` |
+| Fotos der Gerichte | `src/assets/gerichte/` und `src/data/photos.ts` |
 | Texte der Startseite | `src/pages/index.astro` |
 | Impressum und Datenschutz | `src/pages/impressum.astro`, `src/pages/datenschutz.astro` |
 
@@ -31,11 +32,20 @@ street: { todo: 'Straße und Hausnummer' },   // Platzhalter
 street: 'Musterstraße 1',                    // ausgefüllt
 ```
 
+## Eigene Fotos einsetzen
+
+Die jetzigen Fotos sind freie Beispielbilder und auf der Website als „Beispielbild“ gekennzeichnet. So ersetzt du eines:
+
+1. Dein Foto unter demselben Namen in `src/assets/gerichte/` speichern, z. B. `saubohnen.jpg`. Am besten quer und mindestens 1200 px breit. Verkleinert und komprimiert wird es automatisch.
+2. In `src/data/photos.ts` beim Gericht `example` entfernen und die Bildbeschreibung `alt` anpassen.
+
+Hat ein Gericht dort keinen Eintrag, erscheint der Platzhalter „Foto folgt“. Herkunft und Lizenz der Beispielbilder stehen ebenfalls in dieser Datei.
+
 ## Eröffnung
 
 1. Alle Platzhalter in `src/data/business.ts` ausfüllen.
 2. In `src/data/menu.ts` bei jedem Gericht die geprüften Allergene und Zusatzstoffe eintragen. `[]` heißt: geprüft, nichts enthalten.
-3. Impressum, Datenschutz und Bestellablauf rechtlich prüfen lassen. Die Texte sind Entwürfe.
+3. Impressum und Datenschutz rechtlich prüfen lassen. Die Texte sind Entwürfe.
 4. Zum endgültigen Anbieter umziehen (siehe unten).
 5. In `src/data/business.ts` den Wert `status` auf `'open'` stellen. Fehlt noch etwas, bricht `npm run build` ab und listet es auf.
 
@@ -62,8 +72,8 @@ Die Browsertests erwarten den Unterpfad `/green-bites` und müssen nach dem Umzu
 
 ```sh
 npm run build      # Typprüfung und Build
-npm test           # Preise, Summen, Bestellnachricht, Eröffnungs-Sperre
-npm run test:e2e   # Bestellablauf im Browser (vorher einmalig: npx playwright install chromium)
+npm test           # Preise, Öffnungszeiten, Eröffnungs-Sperre
+npm run test:e2e   # Seiten, Links, Bilder und Layout im Browser (vorher einmalig: npx playwright install chromium)
 ```
 
 ## Speisekarte als PDF

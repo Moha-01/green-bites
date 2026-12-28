@@ -35,19 +35,18 @@ test('unbekannte Adresse zeigt die eigene Fehlerseite', async ({ page }) => {
   await expect(page.locator('h1')).toHaveText('Diese Seite gibt es nicht.');
 });
 
-test('vor der Eröffnung ist der Warenkorb nutzbar, das Absenden gesperrt', async ({ page }) => {
+test('Speisekarte zeigt zu jedem Gericht einen Bildplatz und keinen Warenkorb', async ({ page }) => {
   await page.goto('/green-bites/speisekarte');
-  await page.getByRole('button', { name: 'fritz-mate hinzufügen' }).click();
-  await page.getByRole('button', { name: /^Warenkorb/ }).click();
-  await expect(page.getByText('Vorbestellen geht ab der Eröffnung.')).toBeVisible();
-  await expect(page.locator('[data-total]')).toHaveText(/^4,00\s€ zzgl\. Pfand$/);
-  await expect(page.getByRole('button', { name: 'Per WhatsApp senden' })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Per E-Mail senden' })).toBeDisabled();
+  await expect(page.locator('.dish')).toHaveCount(28);
+  await expect(page.locator('.dish .photo')).toHaveCount(17);
+  await expect(page.locator('main button')).toHaveCount(0);
+  await expect(page.getByText(/Warenkorb|Hinzufügen/)).toHaveCount(0);
 
-  for (const width of [320, 375, 1440]) {
-    await page.setViewportSize({ width, height: 800 });
-    const overflow = await page.locator('#cart').evaluate((el) => el.scrollWidth - el.clientWidth);
-    expect(overflow, `Warenkorb bei ${width} px`).toBeLessThanOrEqual(0);
+  for (const image of await page.locator('.photo img').all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect(image).toHaveJSProperty('complete', true);
+    expect(await image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+    expect(await image.getAttribute('alt')).toBeTruthy();
   }
 });
 
@@ -58,7 +57,7 @@ test('Sprungleiste markiert die sichtbare Kategorie', async ({ page }) => {
     await page.locator('.menu-nav').getByRole('link', { name }).click();
     await expect(active).toHaveText(name);
   }
-  await page.getByRole('button', { name: 'fritz-mate hinzufügen' }).click();
+  await page.getByRole('heading', { name: 'fritz-mate' }).scrollIntoViewIfNeeded();
   await expect(active).toHaveText('Getränke');
 });
 
